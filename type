@@ -1,0 +1,87 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import org.kde.plasma.plasmoid
+import org.kde.kirigami as Kirigami
+
+PlasmoidItem {
+    id: root
+
+    // Forces the chat view to show by default when opened in a window or on the desktop
+    preferredRepresentation: fullRepresentation
+
+    // Panel icon when placed on a taskbar
+    compactRepresentation: MouseArea {
+        onClicked: root.expanded = !root.expanded
+        Kirigami.Icon {
+            anchors.fill: parent
+            source: "dialog-messages"
+        }
+    }
+
+    // Full chat interface
+    fullRepresentation: Item {
+        implicitWidth: 380
+        implicitHeight: 460
+        Layout.minimumWidth: 300
+        Layout.minimumHeight: 300
+
+        ColumnLayout {
+            anchors.fill: parent
+            anchors.margins: 12
+            spacing: 8
+
+            ScrollView {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                TextArea {
+                    id: chatHistory
+                    readOnly: true
+                    wrapMode: TextEdit.Wrap
+                    text: "Ask your local AI anything..."
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                TextField {
+                    id: promptInput
+                    Layout.fillWidth: true
+                    placeholderText: "Type a message..."
+                    onAccepted: sendPrompt()
+                }
+                Button {
+                    text: "Send"
+                    onClicked: sendPrompt()
+                }
+            }
+        }
+    }
+
+    function sendPrompt() {
+        if (promptInput.text.trim() === "") return;
+        let userText = promptInput.text;
+        chatHistory.text += "\n\nYou: " + userText + "\nAI: Thinking...";
+        promptInput.text = "";
+
+        let xhr = new XMLHttpRequest();
+        xhr.open("POST", "http://localhost:11434/api/generate");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                if (xhr.status === 200) {
+                    let res = JSON.parse(xhr.responseText);
+                    chatHistory.text = chatHistory.text.replace("AI: Thinking...", "AI: " + res.response);
+                } else {
+                    chatHistory.text = chatHistory.text.replace("AI: Thinking...", "AI: [Error: Is Ollama running?]");
+                }
+            }
+        };
+        xhr.send(JSON.stringify({
+            model: "llama3.2",
+            prompt: userText,
+            stream: false
+        }));
+    }
+}
+

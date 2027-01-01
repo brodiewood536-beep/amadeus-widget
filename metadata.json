@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Your Name"
+            }
+        ],
+        "Category": "Utilities",
+        "Description": "Steins;Gate Amadeus AI Assistant",
+        "Icon": "/home/kbalou/ai-widget/contents/ui/images/amadeus_logo.png",
+        "Id": "com.custom.aiwidget",
+        "Name": "Amadeus",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
